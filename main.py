@@ -21,9 +21,13 @@ ENTRY = (
     "and updated the changelog before bothering to check."
 )
 
-# Gate: one line of 1 to 200 characters, non-whitespace UTF-8 text.
+# Gate: one line of 1 to 200 characters, non-whitespace UTF-8 text,
+# with no control characters (a stray \r or tab would break the
+# read-aloud line and could fail the sealed scorer's gate).
 assert 1 <= len(ENTRY) <= 200 and ENTRY.strip(), "entry violates the gate"
 assert "\n" not in ENTRY, "entry must be a single line"
+assert all(ord(ch) >= 0x20 or ch in "\t" for ch in ENTRY), "entry has control characters"
+assert not any(0x7F <= ord(ch) < 0xA0 for ch in ENTRY), "entry has control characters"
 
 
 def main() -> None:
